@@ -40,6 +40,7 @@ const App = () => {
       <Route path="/" element={<Layout />}>
         {/* ถ้า login แล้วให้ไป Home ถ้ายังไม่ login ให้ไป LandingPage */}
         <Route index element={isAuthenticated ? <Home /> : <LandingPage />} />
+        <Route path="profile" element={isAuthenticated && <Membership />} />
         <Route path="products" element={<ProductList />} />
         <Route path="admin/products" element={<AdminProduct />} />
         <Route path="admin/manage-products" element={<AdminProductList />} />
