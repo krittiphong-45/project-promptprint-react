@@ -1,23 +1,59 @@
-import { Link } from "react-router-dom";
-import { useGoogleLogin } from "@react-oauth/google";
+import { Link, useNavigate } from "react-router-dom";
+// import { useGoogleLogin } from "@react-oauth/google";
+import { useState } from "react";
 
 export default function Login() {
-  const loginWithGoogle = useGoogleLogin({
-    onSuccess: (tokenResponse) => {
-      console.log("Google Login Success:", tokenResponse);
-      // ส่ง tokenResponse.access_token ไป backend ได้
-    },
-    onError: () => {
-      console.log("Google Login Failed");
-    },
-  });
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("username", data.username);
+        localStorage.setItem("role", data.role);
+        localStorage.setItem("userId", data.userId);
+        alert("Login Successful");
+        navigate("/");
+        window.location.reload(); // Reload to update Navbar state
+      } else {
+        alert(data.error || "Login Failed");
+      }
+    } catch (error) {
+      console.error("Login Error:", error);
+      alert("Something went wrong. Please try again.");
+    }
+  };
+
+  // const loginWithGoogle = useGoogleLogin({
+  //   onSuccess: (tokenResponse) => {
+  //     console.log("Google Login Success:", tokenResponse);
+  //     // ส่ง tokenResponse.access_token ไป backend ได้
+  //   },
+  //   onError: () => {
+  //     console.log("Google Login Failed");
+  //   },
+  // });
 
   return (
     <div
       className="flex justify-center items-center min-h-screen bg-no-repeat bg-cover bg-center"
       style={{ backgroundImage: "url('/bg.jpg')" }}
     >
-      <form className="flex flex-col gap-4 p-18 rounded-3xl backdrop-blur-xs shadow-xl min-w-87.5">
+      <form
+        onSubmit={handleLogin}
+        className="flex flex-col gap-4 p-18 rounded-3xl backdrop-blur-xs shadow-xl min-w-87.5"
+      >
         <h2 className="font-bold text-3xl text-center text-white">Login</h2>
 
         <input
@@ -26,6 +62,8 @@ export default function Login() {
           placeholder="Enter Your Email or Username"
           className="bg-white py-2 px-3 w-full rounded-xl outline-none"
           required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
         />
 
         <input
@@ -35,14 +73,16 @@ export default function Login() {
           minLength={6}
           className="bg-white py-2 px-3 w-full rounded-xl"
           required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
         />
 
-        <Link
+        {/* <Link
           to="/Forgetpassword"
           className="text-white underline hover:text-violet-500"
         >
           Forget Password?
-        </Link>
+        </Link> */}
 
         <button
           type="submit"
@@ -58,7 +98,7 @@ export default function Login() {
           </Link>
         </span>
 
-        <button
+        {/* <button
           type="button"
           onClick={() => loginWithGoogle()}
           className="flex items-center justify-center gap-2 bg-white text-black py-2 px-4 rounded-xl shadow hover:bg-gray-100"
@@ -69,7 +109,7 @@ export default function Login() {
             className="w-5 h-5"
           />
           Log In With Google
-        </button>
+        </button> */}
 
         <Link
           to="/"

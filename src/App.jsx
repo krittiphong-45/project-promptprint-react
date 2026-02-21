@@ -2,6 +2,7 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import Layout from "./components/Layout";
 import AuthLayout from "./components/AuthLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 import Home from "./views/Home";
 import Login from "./views/Login";
@@ -22,21 +23,54 @@ import ResetPassword from "./views/ResetPassword";
 import LandingPage from "./views/LandingPage"; //New code from Juang
 
 const App = () => {
+
+  const isAuthenticated = !!localStorage.getItem("token");
+
   return (
     <Routes>
-      {/* Main layout */}
+      {/* Auth pages - Full width with navbar only, no sidebar */}
+      <Route element={<AuthLayout />}>
+        <Route path="login" element={<Login />} />
+        <Route path="signup" element={<Register />} />
+        <Route path="forgetpassword" element={<ForgetPassword />} />
+        <Route path="resetpassword" element={<ResetPassword />} />
+      </Route>
+
+      {/* Main layout with sidebar */}
       <Route path="/" element={<Layout />}>
-        <Route index element={<LandingPage />} /> //New code from Juang
-        <Route path="Home" element={<Home />} /> //New code from Juang
+        {/* ถ้า login แล้วให้ไป Home ถ้ายังไม่ login ให้ไป LandingPage */}
+        <Route index element={isAuthenticated ? <Home /> : <LandingPage />} />
+        <Route path="profile" element={isAuthenticated && <Membership />} />
         <Route path="products" element={<ProductList />} />
         <Route path="admin/products" element={<AdminProduct />} />
         <Route path="admin/manage-products" element={<AdminProductList />} />
         <Route path="admin/users" element={<AdminUserList />} />
         <Route path="admin/orders" element={<AdminOrderList />} />
-        <Route path="cart" element={<Cart />} />
+        <Route
+          path="cart"
+          element={
+            <ProtectedRoute>
+              <Cart />
+            </ProtectedRoute>
+          }
+        />
         <Route path="checkout" element={<Checkout />} />
-        <Route path="ai-design" element={<AiDesign />} />
-        <Route path="design/:productId" element={<AiDesign />} />
+        <Route
+          path="ai-design"
+          element={
+            <ProtectedRoute>
+              <AiDesign />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="design/:productId"
+          element={
+            <ProtectedRoute>
+              <AiDesign />
+            </ProtectedRoute>
+          }
+        />
         <Route path="about" element={<About />} />
         <Route path="faqs" element={<Faqs />} />
         <Route path="membership" element={<Membership />} />
