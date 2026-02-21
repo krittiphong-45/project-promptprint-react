@@ -13,7 +13,11 @@ export default function Login() {
       const response = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({
+          username: email, // ส่งค่าจาก state email ไปในชื่อ username ด้วย
+          email: email, // ส่งไปในชื่อ email ด้วย
+          password,
+        }),
       });
 
       const data = await response.json();
