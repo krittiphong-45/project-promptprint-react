@@ -175,8 +175,7 @@ const AiDesign = () => {
     setOriginalImage(null);
     setTransparentImage(null); // Clear previous image
 
-    const apiUrl = "/api/generate-design";
-    console.log("🚀 Sending request to:", apiUrl);
+    const apiUrl = `${import.meta.env.VITE_API_URL}/api/generate-design`;
 
     try {
       const response = await fetch(apiUrl, {
@@ -235,7 +234,7 @@ const AiDesign = () => {
     const userId = localStorage.getItem("userId");
     if (userId) {
       try {
-        const response = await fetch("/api/cart/custom", {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/cart/custom`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -266,7 +265,7 @@ const AiDesign = () => {
     if (!generatedImage) return;
     setIsRemovingBg(true);
 
-    const apiUrl = "/api/remove-background";
+    const apiUrl = `${import.meta.env.VITE_API_URL}/api/remove-background`;
 
     try {
       const response = await fetch(apiUrl, {
